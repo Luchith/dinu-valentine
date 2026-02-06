@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Dinu 💖</title>
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #ffd1dc, #fff0f5);
+      font-family: Arial, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .card {
+      background: white;
+      padding: 35px 25px;
+      border-radius: 25px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 420px;
+      position: relative;
+    }
+
+    h1 { font-size: 26px; margin-bottom: 10px; }
+    .sub { font-size: 14px; color: #555; margin-bottom: 10px; }
+
+    img {
+      width: 180px;
+      margin: 12px 0;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint { font-size: 12px; color: #777; }
+
+    .buttons {
+      margin-top: 20px;
+      position: relative;
+      height: 120px;
+    }
+
+    button {
+      padding: 12px 25px;
+      font-size: 18px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      position: absolute;
+      transition: 0.2s;
+    }
+
+    #yes {
+      background: hotpink;
+      color: white;
+      left: 50%;
+      transform: translateX(-80%);
+    }
+
+    #no {
+      background: lightgray;
+      left: 50%;
+      transform: translateX(20%);
+      top: 0;
+    }
+
+    .music-btn {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      background: rgba(255,255,255,0.9);
+      padding: 10px 15px;
+      border-radius: 50px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      user-select: none;
+    }
+
+    .secret {
+      margin-top: 15px;
+      padding: 15px;
+      background: #fff0f6;
+      border: 1px dashed hotpink;
+      border-radius: 15px;
+      display: none;
+    }
+
+    .secret h2 { margin: 0 0 5px; font-size: 18px; }
+    .secret p { font-size: 14px; margin: 0; color: #333; line-height: 1.4; }
+  </style>
+</head>
+
+<body>
+  <div class="music-btn" id="musicBtn">▶ Play Music</div>
+
+  <div class="card">
+    <h1>Dinu, will you be my Valentine? 💘🥰</h1>
+    <div class="sub">With love & music 🎶</div>
+
+    <img id="bubu" src="bubu.gif" alt="Cute Bear" />
+    <div class="hint">Hint: Click Bubu 7 times 🤫</div>
+
+    <div class="secret" id="secretBox">
+      <h2>💌 Secret Message</h2>
+      <p>
+        Dinu… 💖<br />
+        You are my happiness, my peace, and my favorite person in this world 🥺❤️<br />
+        I promise to love you forever 😘
+      </p>
+    </div>
+
+    <div class="buttons">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 😢</button>
+    </div>
+  </div>
+
+  <audio id="bgm" src="music.mp3" loop></audio>
+
+  <script>
+    // Grab elements
+    const noBtn = document.getElementById("no");
+    const yesBtn = document.getElementById("yes");
+    const card = document.querySelector(".card");
+    const bgm = document.getElementById("bgm");
+    const musicBtn = document.getElementById("musicBtn");
+    const bubu = document.getElementById("bubu");
+    const secretBox = document.getElementById("secretBox");
+
+    // Move "No" button
+    function moveNo() {
+      const maxX = card.clientWidth - noBtn.offsetWidth;
+      const maxY = card.clientHeight - noBtn.offsetHeight;
+
+      const x = Math.random() * Math.max(0, maxX);
+      const y = Math.random() * Math.max(0, maxY);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    // Yes clicked
+    function yesClicked() {
+      document.body.innerHTML = `
+        <div style="
+          background: linear-gradient(135deg,#ffd1dc,#fff0f5);
+          height:100vh;
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          flex-direction:column;
+          font-family:Arial;
+          text-align:center;
+          padding:20px;
+        ">
+          <h1 style="font-size:40px;margin:0;">YAY!! 🥰💖</h1>
+          <p style="font-size:22px;margin:10px 0 0;">Dinu, I love you so much ❤️</p>
+          <img src="bubu.gif" width="200" style="margin:18px 0;">
+          <p style="font-size:16px;margin:0;">Happy Valentine’s Day 💝</p>
+        </div>
+      `;
+    }
+
+    // Attach events (no inline HTML handlers)
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNo(); }, { passive: false });
+    yesBtn.addEventListener("click", yesClicked);
+
+    // Music control
+    let playing = false;
+
+    async function toggleMusic() {
+      try {
+        if (!playing) {
+          await bgm.play();     // may require user tap on some browsers
+          playing = true;
+          musicBtn.textContent = "⏸ Pause Music";
+        } else {
+          bgm.pause();
+          playing = false;
+          musicBtn.textContent = "▶ Play Music";
+        }
+      } catch (err) {
+        musicBtn.textContent = "Tap again 🎶";
+      }
+    }
+
+    musicBtn.addEventListener("click", toggleMusic);
+
+    // Secret unlock
+    let clicks = 0;
+    bubu.addEventListener("click", () => {
+      clicks++;
+      if (clicks >= 7) secretBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
